@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142b4a"><meta name="description" content="Catatan Keuangan pribadi, sederhana dan offline.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<title>Catatan Keuangan</title>
+<style>
+:root{--navy:#142b4a;--blue:#244b78;--green:#16845b;--red:#d9534f;--bg:#f3f6fa;--muted:#718096;--line:#e6ebf1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#17263b}
+header{background:linear-gradient(135deg,var(--navy),#244b78);color:white;padding:24px 18px 30px;border-radius:0 0 24px 24px}
+.top{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center}.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.sub{font-size:12px;opacity:.8;margin-top:3px}
+.wrap{max-width:900px;margin:-14px auto 40px;padding:0 14px}.balance{background:white;border-radius:18px;padding:19px;box-shadow:0 8px 24px #1b365414}
+.small{font-size:12px;color:var(--muted)}.amount{font-size:30px;font-weight:800;margin:5px 0 16px;letter-spacing:-.7px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{padding:12px;border-radius:12px;background:#f6f8fb}.stat b{display:block;margin-top:5px;font-size:17px}.green{color:var(--green)}.red{color:var(--red)}
+.actions{display:flex;gap:9px;margin:15px 0}.btn{border:0;border-radius:11px;padding:12px 15px;font-weight:700;cursor:pointer;font-size:14px}.primary{background:var(--navy);color:white}.income{background:#e4f5ed;color:#11734e;flex:1}.expense{background:#fff0ef;color:#bd3935;flex:1}.secondary{background:#e8edf4;color:#243c5b}
+.panel{background:white;border-radius:16px;padding:16px;margin:13px 0;box-shadow:0 3px 15px #1b36540b}.panel h2{font-size:16px;margin:0 0 13px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.field{margin:10px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:white;color:#17263b}
+.list{display:flex;flex-direction:column}.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.dot{width:38px;height:38px;border-radius:12px;background:#eef3f9;display:grid;place-items:center;font-size:17px}.desc{flex:1;min-width:0}.desc b{display:block;font-size:14px}.desc small{color:var(--muted)}.money{font-weight:800;white-space:nowrap;font-size:14px}.empty{text-align:center;color:var(--muted);padding:24px 8px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tab{padding:9px 13px;border:0;border-radius:20px;background:#e7edf4;color:#40536b;font-weight:700;white-space:nowrap}.tab.active{background:var(--navy);color:white}
+.hidden{display:none!important}.modal{position:fixed;inset:0;background:#09182b88;display:flex;align-items:flex-end;justify-content:center;padding:12px;z-index:5}.sheet{background:white;border-radius:20px 20px 14px 14px;padding:20px;width:100%;max-width:520px;max-height:92vh;overflow:auto}.sheet h2{margin:0 0 12px}.sheet-actions{display:flex;gap:8px;margin-top:15px}.sheet-actions button{flex:1}
+footer{text-align:center;color:#8b97a8;font-size:11px;padding:12px}
+@media(min-width:650px){.modal{align-items:center}.sheet{border-radius:20px}.amount{font-size:34px}}
+</style></head>
+<body>
+<header><div class="top"><div><div class="brand">◈ CATATAN KEUANGAN</div><div class="sub">Kelola uang pribadi dengan lebih teratur</div></div><button class="btn secondary" id="exportBtn">Ekspor CSV</button></div></header>
+<main class="wrap">
+<section class="balance"><div class="small">TOTAL SALDO SAAT INI</div><div class="amount" id="balance">Rp0</div><div class="stats"><div class="stat"><span class="small">↗ Pemasukan</span><b class="green" id="incomeTotal">Rp0</b></div><div class="stat"><span class="small">↘ Pengeluaran</span><b class="red" id="expenseTotal">Rp0</b></div></div></section>
+<div class="actions"><button class="btn income" onclick="openForm('masuk')">＋ Pemasukan</button><button class="btn expense" onclick="openForm('keluar')">－ Pengeluaran</button></div>
+<div class="tabs"><button class="tab active" data-tab="transaksi">Transaksi</button><button class="tab" data-tab="laporan">Laporan</button><button class="tab" data-tab="pengaturan">Pengaturan</button></div>
+<section id="transaksi" class="view"><div class="panel"><div class="row"><h2>Riwayat Transaksi</h2><select id="filterMonth" style="width:auto;max-width:155px"></select></div><div class="list" id="transactionList"></div></div></section>
+<section id="laporan" class="view hidden"><div class="panel"><h2>Ringkasan Bulanan</h2><div class="field"><label>Pilih bulan</label><input type="month" id="reportMonth"></div><div class="stats"><div class="stat"><span class="small">Pemasukan</span><b class="green" id="reportIncome">Rp0</b></div><div class="stat"><span class="small">Pengeluaran</span><b class="red" id="reportExpense">Rp0</b></div></div><div class="field" style="margin-top:18px"><div class="row"><b>Komposisi pengeluaran</b><span class="small" id="expenseShare"></span></div><div id="categoryReport" style="margin-top:12px"></div></div></div></section>
+<section id="pengaturan" class="view hidden"><div class="panel"><h2>Data & Privasi</h2><p class="small">Data disimpan di penyimpanan browser pada perangkat ini. Tidak dikirim ke server atau akun online.</p><div class="actions"><button class="btn secondary" id="backupBtn">Unduh backup JSON</button><label class="btn secondary" style="display:inline-flex;align-items:center"><input type="file" id="restoreFile" accept=".json" style="display:none">Pulihkan backup</label></div><button class="btn" style="background:#fff0ef;color:#b73532;width:100%" id="clearBtn">Hapus seluruh data</button></div></section>
+<footer>Catatan Keuangan • Versi 1.0 • Data tersimpan di perangkat Anda</footer>
+</main>
+<div class="modal hidden" id="modal"><div class="sheet"><div class="row"><h2 id="formTitle">Tambah transaksi</h2><button class="btn secondary" onclick="closeForm()">✕</button></div>
+<form id="entryForm"><input type="hidden" id="editId"><input type="hidden" id="type">
+<div class="field"><label>Nominal (Rp)</label><input id="amount" type="number" min="1" step="1" placeholder="Contoh: 150000" required></div>
+<div class="field"><label>Keterangan</label><input id="note" maxlength="70" placeholder="Contoh: Belanja bulanan" required></div>
+<div class="field"><label>Kategori</label><select id="category"></select></div>
+<div class="field"><label>Tanggal</label><input id="date" type="date" required></div>
+<div class="sheet-actions"><button type="button" class="btn secondary" onclick="closeForm()">Batal</button><button class="btn primary" type="submit">Simpan transaksi</button></div></form></div></div>
+<script>
+const KEY='catatan-keuangan-v1';let entries=JSON.parse(localStorage.getItem(KEY)||'[]');
+const cats={masuk:['Gaji','Bonus','Usaha','Investasi','Hadiah','Lainnya'],keluar:['Makanan','Transportasi','Belanja','Tagihan','Kesehatan','Pendidikan','Hiburan','Rumah tangga','Lainnya']};
+const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0);
+const today=()=>new Date().toISOString().slice(0,10);const monthNow=()=>today().slice(0,7);
+function save(){localStorage.setItem(KEY,JSON.stringify(entries));render()}
+function totals(arr){return {in:arr.filter(x=>x.type==='masuk').reduce((s,x)=>s+x.amount,0),out:arr.filter(x=>x.type==='keluar').reduce((s,x)=>s+x.amount,0)}}
+function render(){
+ const t=totals(entries);document.getElementById('balance').textContent=rupiah(t.in-t.out);document.getElementById('incomeTotal').textContent=rupiah(t.in);document.getElementById('expenseTotal').textContent=rupiah(t.out);
+ const f=document.getElementById('filterMonth');if(!f.options.length){f.innerHTML='<option value="all">Semua bulan</option>';[...new Set(entries.map(x=>x.date.slice(0,7)))].sort().reverse().forEach(m=>f.add(new Option(m,m)))}else{const v=f.value;f.innerHTML='<option value="all">Semua bulan</option>';[...new Set(entries.map(x=>x.date.slice(0,7)))].sort().reverse().forEach(m=>f.add(new Option(m,m)));f.value=[...f.options].some(o=>o.value===v)?v:'all'}
+ const shown=[...entries].filter(x=>f.value==='all'||x.date.startsWith(f.value)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ const list=document.getElementById('transactionList');list.innerHTML=shown.length?'':'<div class="empty">Belum ada transaksi.<br>Tekan tombol pemasukan atau pengeluaran untuk mulai mencatat.</div>';
+ shown.forEach(x=>{const el=document.createElement('div');el.className='item';el.innerHTML=`<div class="dot">${x.type==='masuk'?'↗':'↘'}</div><div class="desc"><b></b><small>${x.category} • ${new Date(x.date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</small></div><div class="money ${x.type==='masuk'?'green':'red'}">${x.type==='masuk'?'+':'−'} ${rupiah(x.amount)}<div style="text-align:right;margin-top:4px"><button class="small edit" style="border:0;background:none;color:#456;cursor:pointer">Edit</button> <button class="small del" style="border:0;background:none;color:#c44;cursor:pointer">Hapus</button></div></div>`;el.querySelector('.desc b').textContent=x.note;el.querySelector('.edit').onclick=()=>openForm(x.type,x.id);el.querySelector('.del').onclick=()=>{if(confirm('Hapus transaksi ini?')){entries=entries.filter(a=>a.id!==x.id);save()}};list.append(el)});
+ renderReport();
+}
+function openForm(type,id){const x=entries.find(a=>a.id===id);document.getElementById('modal').classList.remove('hidden');document.getElementById('formTitle').textContent=x?'Edit transaksi':(type==='masuk'?'Tambah pemasukan':'Tambah pengeluaran');document.getElementById('editId').value=x?.id||'';document.getElementById('type').value=x?.type||type;document.getElementById('amount').value=x?.amount||'';document.getElementById('note').value=x?.note||'';document.getElementById('date').value=x?.date||today();const c=document.getElementById('category');c.innerHTML='';cats[x?.type||type].forEach(v=>c.add(new Option(v,v)));if(x)c.value=x.category}
+function closeForm(){document.getElementById('modal').classList.add('hidden')}
+document.getElementById('entryForm').onsubmit=e=>{e.preventDefault();const id=Number(document.getElementById('editId').value);const obj={id:id||Date.now(),type:document.getElementById('type').value,amount:Number(document.getElementById('amount').value),note:document.getElementById('note').value.trim(),category:document.getElementById('category').value,date:document.getElementById('date').value};if(id)entries=entries.map(x=>x.id===id?obj:x);else entries.push(obj);save();closeForm();e.target.reset()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab==='laporan')renderReport()});
+document.getElementById('filterMonth').onchange=render;
+document.getElementById('reportMonth').value=monthNow();document.getElementById('reportMonth').onchange=renderReport;
+function renderReport(){const m=document.getElementById('reportMonth').value||monthNow(),a=entries.filter(x=>x.date.startsWith(m)),t=totals(a);document.getElementById('reportIncome').textContent=rupiah(t.in);document.getElementById('reportExpense').textContent=rupiah(t.out);document.getElementById('expenseShare').textContent=t.in?Math.round(t.out/t.in*100)+'% dari pemasukan':'—';const sums={};a.filter(x=>x.type==='keluar').forEach(x=>sums[x.category]=(sums[x.category]||0)+x.amount);const box=document.getElementById('categoryReport');box.innerHTML='';const sorted=Object.entries(sums).sort((a,b)=>b[1]-a[1]);if(!sorted.length)box.innerHTML='<div class="empty">Belum ada pengeluaran bulan ini.</div>';sorted.forEach(([k,v])=>{const p=document.createElement('div');p.style='margin:10px 0';p.innerHTML=`<div class="row"><span>${k}</span><b>${rupiah(v)}</b></div><div style="height:7px;background:#edf1f5;border-radius:9px;margin-top:6px"><div style="height:7px;background:#244b78;border-radius:9px;width:${t.out?v/t.out*100:0}%"></div></div>`;box.append(p)})}
+function csv(){const rows=[['Tanggal','Jenis','Keterangan','Kategori','Nominal'],...entries.map(x=>[x.date,x.type,x.note,x.category,x.amount])];const s='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\\n');download(new Blob([s],{type:'text/csv;charset=utf-8'}),'catatan-keuangan.csv')}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+document.getElementById('exportBtn').onclick=csv;
+document.getElementById('backupBtn').onclick=()=>download(new Blob([JSON.stringify(entries,null,2)],{type:'application/json'}),'backup-catatan-keuangan.json');
+document.getElementById('restoreFile').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.every(x=>x.id&&x.date&&x.type&&Number.isFinite(x.amount)))throw 0;if(confirm('Pulihkan backup? Data saat ini akan diganti.')){entries=d;save();alert('Backup berhasil dipulihkan.')}}catch{alert('File backup tidak valid.')}e.target.value=''};
+document.getElementById('clearBtn').onclick=()=>{if(confirm('Yakin menghapus seluruh transaksi? Tindakan ini tidak bisa dibatalkan.')){entries=[];save()}};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script></body></html>

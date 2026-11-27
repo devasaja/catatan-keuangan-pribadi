@@ -1,0 +1,24 @@
+CATATAN KEUANGAN — PAKET APLIKASI
+
+Isi:
+- index.html: aplikasi
+- manifest.webmanifest: identitas PWA
+- sw.js: cache offline
+- icon-192.png dan icon-512.png: ikon
+
+CARA PAKAI CEPAT:
+1. Upload semua isi folder ini ke repository GitHub.
+2. Aktifkan Settings > Pages > Deploy from a branch > main > /(root).
+3. Buka URL GitHub Pages dari Chrome Android.
+4. Pilih menu ⋮ > Install app / Tambahkan ke layar utama.
+
+CARA MEMBUAT APK:
+1. Pastikan PWA sudah online melalui HTTPS.
+2. Buka https://pwabuilder.com dan masukkan URL PWA.
+3. Pilih Package for stores > Android > Generate Package.
+4. Untuk dipasang pribadi, unduh APK yang tersedia dan instal di Android.
+   Jika memilih APK bertanda tangan, simpan keystore dan kata sandinya dengan aman.
+5. Publikasi ke Play Store memerlukan akun Google Play Developer berbayar.
+
+PRIVASI:
+Data transaksi disimpan di localStorage browser/perangkat. Hapus data browser atau uninstall/clear storage dapat menghapus catatan. Lakukan backup JSON secara berkala. Ekspor CSV untuk spreadsheet.
